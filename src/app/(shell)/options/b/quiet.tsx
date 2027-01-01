@@ -34,31 +34,30 @@ function Heading({ title, href, link }: { title: string; href?: string; link?: s
   );
 }
 
-// A column on wide screens, a plain row on a phone.
-const TILE = 'min-w-0 max-sm:flex max-sm:items-center max-sm:gap-3';
+// Always one line: cards share the width, and scroll sideways once they can't.
+const TILE = 'relative min-w-36 flex-1 rounded-3xl bg-bg-weak-50 p-4';
 
 export function Wallets({ hidden }: { hidden: boolean }) {
   const { balances } = useStore();
   const top = CODES.slice(0, 5);
   const rest = CODES.slice(5).reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   return (
-    <section>
+    <section className='min-w-0'>
       <Heading title='Wallets' href='/wallets' link={`All ${CODES.length}`} />
-      <ul className='grid grid-cols-6 gap-x-4 gap-y-7 max-lg:grid-cols-3 max-sm:grid-cols-1 max-sm:gap-y-4'>
+      <ul aria-label='Wallet balances' tabIndex={0} className='flex gap-2.5 overflow-x-auto rounded-3xl outline-none focus-visible:outline-2 focus-visible:outline-primary-base'>
         {top.map((code) => (
           <li key={code} className={TILE}>
             <CurrencyMark code={code} />
-            <p className='mt-3 text-title-h6 max-sm:order-last max-sm:ml-auto max-sm:mt-0 max-sm:text-label-md'><Money value={toUsd(balances[code], code)} hidden={hidden} /></p>
+            <p className='mt-4 text-title-h6'><Money value={toUsd(balances[code], code)} hidden={hidden} /></p>
             <p className='text-paragraph-xs text-text-sub-600'>
-              <span className='sr-only max-sm:not-sr-only max-sm:block max-sm:text-paragraph-sm max-sm:text-text-strong-950'>{CURRENCIES[code].name}</span>
-              <span className='sr-only max-sm:hidden'>: </span>
+              <span className='sr-only'>{CURRENCIES[code].name}: </span>
               {hidden ? `•••• ${code}` : formatAsset(balances[code], code)}
             </p>
           </li>
         ))}
         <li className={TILE}>
-          <span aria-hidden className='flex size-9 items-center justify-center rounded-full bg-bg-weak-50 text-label-xs text-text-sub-600'>+{CODES.length - 5}</span>
-          <p className='mt-3 text-title-h6 max-sm:order-last max-sm:ml-auto max-sm:mt-0 max-sm:text-label-md'><Money value={rest} hidden={hidden} /></p>
+          <span aria-hidden className='flex size-9 items-center justify-center rounded-full bg-bg-white-0 text-label-xs text-text-sub-600'>+{CODES.length - 5}</span>
+          <p className='mt-4 text-title-h6'><Money value={rest} hidden={hidden} /></p>
           <p className='text-paragraph-xs text-text-sub-600'>Other currencies</p>
         </li>
       </ul>
