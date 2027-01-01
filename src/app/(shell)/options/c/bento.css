@@ -46,8 +46,31 @@
   container-type: size;
   transition: left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out;
 }
-.bento-face { transition: filter .15s; }
-.bento-block:hover .bento-face { filter: brightness(1.07); }
+/* Hover: a soft light and a fine dot grid follow the pointer across the block (--mx and --my are
+   set by the block). Nothing lifts. Dots take the block's ink, so they read on dark and pale fills.
+   Keyboard focus shows the same from the middle. */
+.bento-face { --mx: 50%; --my: 50%; position: relative; isolation: isolate; }
+.bento-face::before,
+.bento-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease-out;
+}
+.bento-face::before {
+  background: radial-gradient(circle 9rem at var(--mx) var(--my), rgb(255 255 255 / 20%), transparent);
+}
+.bento-face::after {
+  background: radial-gradient(currentcolor .75px, transparent 1.25px) 0 0 / 6px 6px;
+  mask-image: radial-gradient(circle 7rem at var(--mx) var(--my), black, transparent);
+}
+.bento-block:hover .bento-face::before,
+.bento-face:focus-visible::before { opacity: 1; }
+.bento-block:hover .bento-face::after,
+.bento-face:focus-visible::after { opacity: .55; }
 .bento-extra { display: none; }
 @container (min-width: 7.5rem) and (min-height: 7rem) {
   .bento-extra { display: block; }
@@ -63,5 +86,5 @@
   .bento-block { left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bento-block { transition: none; }
+  .bento-block, .bento-face::before, .bento-face::after { transition: none; }
 }

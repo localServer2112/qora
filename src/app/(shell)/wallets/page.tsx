@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  RiAddLine, RiArrowLeftDownLine, RiArrowLeftRightLine, RiDownloadLine, RiMore2Line,
+  RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiDownloadLine, RiMore2Line,
   RiSettings3Line, RiStarFill,
 } from '@remixicon/react';
 
@@ -17,6 +17,7 @@ import * as Checkbox from '@/components/ui/checkbox';
 import * as CompactButton from '@/components/ui/compact-button';
 import * as Dropdown from '@/components/ui/dropdown';
 import * as Modal from '@/components/ui/modal';
+import * as SegmentedControl from '@/components/ui/segmented-control';
 import * as Table from '@/components/ui/table';
 import { CODES, CURRENCIES, formatAsset, pendingUsd, toUsd, type Code } from '@/lib/data';
 import { exportCsv } from '@/lib/export';
@@ -27,12 +28,15 @@ import '../options/c/bento.css';
 
 const FIAT: Code[] = ['NGN', 'USD', 'CNY', 'EUR', 'GBP'];
 const category = (code: Code) => (FIAT.includes(code) ? 'Fiat' : code === 'USDT' || code === 'USDC' ? 'Stablecoin' : 'Crypto');
+type Kind = 'Crypto' | 'Fiat';
 const CELL = 'h-14 border-b border-stroke-soft-200';
 
 export default function WalletsPage() {
-  const { balances, transactions, preferred, togglePreferred, hiddenWallets, toggleWallet, record } = useStore();
+  const { balances, transactions, preferred, togglePreferred, hiddenWallets, toggleWallet } = useStore();
   const [managing, setManaging] = React.useState(false);
   const [asset, setAsset] = React.useState('all');
+  // Stablecoins count as crypto.
+  const [kind, setKind] = React.useState<Kind>('Crypto');
 
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   // A wallet holding funds is always shown.
@@ -48,14 +52,9 @@ export default function WalletsPage() {
   return (
     <>
       <PageHeader title='Wallets' description='Manage crypto and fiat balances.'>
-        <PillButton
-          icon={RiDownloadLine}
-          onClick={() => exportCsv('bitqora-wallets.csv', [['Asset', 'Name', 'Balance', 'USD value'], ...shown.map((c) => [c, CURRENCIES[c].name, balances[c], toUsd(balances[c], c).toFixed(2)])])}
-        >
-          Export
-        </PillButton>
+        <PillButton primary icon={RiArrowRightUpLine} href='/send'>Send</PillButton>
+        <PillButton icon={RiArrowLeftDownLine} href='/receive'>Receive</PillButton>
         <PillButton icon={RiArrowLeftRightLine} href='/convert'>Convert</PillButton>
-        <PillButton primary icon={RiArrowLeftDownLine} href='/receive'>Receive funds</PillButton>
       </PageHeader>
 
       <section aria-label='Portfolio' className='bento-c grid gap-6 rounded-3xl border border-stroke-soft-200 p-6 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] max-md:p-4'>
@@ -77,20 +76,21 @@ export default function WalletsPage() {
       </section>
 
       <div className='mb-2 mt-9 flex flex-wrap items-center gap-2.5'>
-        <h2 className='mr-auto text-label-lg'>Business wallets</h2>
+        <h2 className='sr-only'>Business wallets</h2>
+        <SegmentedControl.Root value={kind} onValueChange={(v) => setKind(v as Kind)} className='mr-auto w-40'>
+          <SegmentedControl.List aria-label='Wallet type' className='rounded-full bg-bg-weak-50' floatingBgClassName='rounded-full'>
+            {(['Crypto', 'Fiat'] as const).map((k) => (
+              <SegmentedControl.Trigger key={k} value={k} className='rounded-full'>{k}</SegmentedControl.Trigger>
+            ))}
+          </SegmentedControl.List>
+        </SegmentedControl.Root>
+        <PillButton icon={RiSettings3Line} onClick={() => setManaging(true)}>Manage wallets</PillButton>
         <PillButton
-          icon={RiAddLine}
-          onClick={() =>
-            record(
-              { party: 'Sample funds', kind: 'Received', amount: 1000, asset: 'USDT', settled: 1000, settledAs: 'USDT', status: 'Completed' },
-              { USDT: 1000 },
-              'Added 1,000 sample USDT. No real funds moved.',
-            )
-          }
+          icon={RiDownloadLine}
+          onClick={() => exportCsv('bitqora-wallets.csv', [['Asset', 'Name', 'Balance', 'USD value'], ...shown.map((c) => [c, CURRENCIES[c].name, balances[c], toUsd(balances[c], c).toFixed(2)])])}
         >
-          Add 1,000 sample USDT
+          Export
         </PillButton>
-        <PillButton icon={RiSettings3Line} onClick={() => setManaging(true)}>Add / manage wallets</PillButton>
       </div>
 
       <Table.Root>
@@ -103,7 +103,7 @@ export default function WalletsPage() {
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {shown.map((code) => (
+          {shown.filter((code) => FIAT.includes(code) === (kind === 'Fiat')).map((code) => (
             <Table.Row key={code}>
               <Table.Cell className={CELL}>
                 <span className='flex items-center gap-3'>

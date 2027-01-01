@@ -18,6 +18,13 @@ const FILLS = [
   ['var(--wallet-6)', 'text-[var(--wallet-6-ink)]'],
 ];
 
+/** Tells the hover effect in bento.css where the pointer is. Set on the node, so moving does not re-render. */
+function followPointer(e: React.PointerEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`);
+}
+
 /** Every funded wallet as a block sized by its dollar value. A block opens Wallets, or calls `onSelect` when already there. */
 export function Allocation({ balances, hidden, onSelect }: { balances: Balances; hidden: boolean; onSelect?: (code: Code) => void }) {
   const funded = CODES.filter((c) => balances[c] > 0).sort((a, b) => toUsd(balances[b], b) - toUsd(balances[a], a));
@@ -47,6 +54,7 @@ export function Allocation({ balances, hidden, onSelect }: { balances: Balances;
               title={hidden ? CURRENCIES[code].name : `${CURRENCIES[code].name}: ${formatAsset(balances[code], code)}`}
               className={`bento-face flex size-full flex-col justify-between overflow-hidden text-left rounded-xl p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current ${ink}`}
               style={{ background: fill }}
+              onPointerMove={followPointer}
             >
               <span className='flex items-baseline justify-between gap-2'>
                 <span className='text-label-sm'>{code}</span>
