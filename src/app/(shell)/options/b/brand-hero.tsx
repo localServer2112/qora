@@ -24,7 +24,7 @@ const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 ho
 const RANGES = { '7D': 7, '1M': 30, '3M': 91 };
 type Range = keyof typeof RANGES;
 
-export function BrandHero({ hidden, onToggle, actionsBeside }: { hidden: boolean; onToggle: () => void; actionsBeside: boolean }) {
+export function BrandHero({ hidden, onToggle, compact }: { hidden: boolean; onToggle: () => void; compact: boolean }) {
   const router = useRouter();
   const { balances, transactions } = useStore();
   const [range, setRange] = React.useState<Range>('1M');
@@ -36,14 +36,14 @@ export function BrandHero({ hidden, onToggle, actionsBeside }: { hidden: boolean
     <section aria-label='Balance' className='b-night brand-panel dark relative overflow-hidden rounded-[28px] text-static-white ring-1 ring-inset ring-static-white/10'>
       <Logo className='pointer-events-none absolute -right-12 -top-16 size-72 text-static-white/[0.05] max-md:-right-20 max-md:size-56' />
       <div className='relative px-10 pt-9 max-md:px-5 max-md:pt-6'>
-        <h1 className='flex items-center gap-2.5 text-label-md text-static-white'>
+        <h1 className={compact ? 'sr-only' : 'flex items-center gap-2.5 text-label-md text-static-white'}>
           <Logo className='size-5' />
           Welcome, Demo
         </h1>
 
-        <div className={cn(actionsBeside && 'flex flex-wrap items-end justify-between gap-x-8')}>
+        <div className={cn(compact && 'flex flex-wrap items-end justify-between gap-x-8')}>
           <div>
-            <div className='mt-10 flex items-center gap-1 max-md:mt-8'>
+            <div className={cn('flex items-center gap-1', !compact && 'mt-10 max-md:mt-8')}>
               <h2 className='text-paragraph-md text-static-white/70'>BitQora balance</h2>
               <button
                 type='button'
@@ -57,7 +57,7 @@ export function BrandHero({ hidden, onToggle, actionsBeside }: { hidden: boolean
             <p className='b-figure'><Money value={total} hidden={hidden} /></p>
           </div>
 
-          <div className={cn('flex flex-wrap gap-2.5', actionsBeside ? 'mt-7 max-md:w-full md:mb-1.5' : 'mt-9 w-full max-md:mt-7')}>
+          <div className={cn('flex flex-wrap gap-2.5', compact ? 'mt-7 max-md:w-full md:mb-1.5' : 'mt-9 w-full max-md:mt-7')}>
             <PillButton
               href='/send'
               icon={RiArrowRightUpLine}
