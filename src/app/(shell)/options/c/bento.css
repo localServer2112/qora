@@ -1,0 +1,67 @@
+/* Bento: purple carries the brand, gold marks the attention count, green is money in.
+   Every block is named in text, so colour never works alone. */
+.bento-c {
+  --bento-lilac: #f2ecfc;
+  --bento-attention: var(--color-bg-weak-50);
+  --bento-attention-line: var(--color-stroke-soft-200);
+  --bento-gold: #f7c12c;
+  --bento-on-light: #220944;
+
+  --wallet-1: #440286;
+  --wallet-2: #8445dd;
+  --wallet-3: #f7c12c;
+  --wallet-4: #c7aef5;
+  --wallet-5: #d6f379;
+  --wallet-6: #e9defc;
+  --wallet-6-ink: #220944;
+
+  --in-1: #17693a;
+  --in-2: #33c265;
+  --in-3: #a6e6bd;
+  --out: #3b2a5c;
+}
+.dark .bento-c {
+  --bento-lilac: #221838;
+
+  --wallet-1: #5f22ad;
+  --wallet-2: #8b4fe0;
+  --wallet-3: #f2bd2c;
+  --wallet-4: #b79cea;
+  --wallet-5: #c9e66f;
+  --wallet-6: #45366a;
+  --wallet-6-ink: #fff;
+
+  --in-1: #2a9457;
+  --in-2: #4fd880;
+  --in-3: #b5efca;
+  --out: #b9adcf;
+}
+
+/* Treemap blocks carry a wide and a tall position; the narrow layout uses the tall one. */
+.bento-map { position: relative; min-height: 15rem; }
+.bento-block {
+  position: absolute;
+  left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+  padding: 2px;
+  container-type: size;
+  transition: left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out;
+}
+.bento-face { transition: filter .15s; }
+.bento-block:hover .bento-face { filter: brightness(1.07); }
+.bento-extra { display: none; }
+@container (min-width: 7.5rem) and (min-height: 7rem) {
+  .bento-extra { display: block; }
+}
+@container (max-width: 6.5rem) {
+  .bento-face { padding: .5rem; }
+}
+@container (max-height: 4.5rem) {
+  .bento-face { padding-block: .375rem; }
+}
+@media (max-width: 767px) {
+  .bento-map { min-height: 25rem; }
+  .bento-block { left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-block { transition: none; }
+}

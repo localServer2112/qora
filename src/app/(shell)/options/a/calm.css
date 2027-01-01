@@ -1,0 +1,33 @@
+/* Option A · Calm. Everything is derived from the primary token, so dark mode follows. */
+.calm-figure {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-variation-settings: 'opsz' 32;
+  font-size: clamp(3.25rem, 15.4vw, 7.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+
+/* The area under the balance line: a dot field over a soft wash, both fading to the page. */
+.calm-wash {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-primary-base) 13%, transparent), transparent 92%);
+}
+.calm-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-primary-base) 50%, transparent) 1px, transparent 1.6px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+.dark .calm-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-primary-base) 85%, transparent) 1px, transparent 1.6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calm-draw { animation: calm-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .calm-note { animation: calm-fade 300ms 150ms ease-out both; }
+}
+/* Negative insets so the stroke and end dot are never clipped once drawn. */
+@keyframes calm-draw {
+  from { clip-path: inset(-12px 100% -12px -12px); }
+  to { clip-path: inset(-12px -12px -12px -12px); }
+}
+@keyframes calm-fade { from { opacity: 0; } }
