@@ -108,8 +108,8 @@ export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () 
       </div>
 
       {/* Same height when hidden, so nothing below jumps. */}
-      <div className='relative mt-5 h-[140px] px-10 pb-4 max-md:px-5'>
-        {!hidden && <BalanceChart total={total} transactions={transactions} days={RANGES[range]} />}
+      <div className='relative mt-5 h-[212px] px-10 pb-4 max-md:px-5'>
+        {!hidden && <BalanceChart total={total} transactions={transactions} days={RANGES[range]} detailed />}
       </div>
     </section>
   );

@@ -27,12 +27,12 @@
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
-/* A short band, not a slab: the area under the line reads as light falling from it. */
+/* The area under the line reads as light falling from it. */
 .b-night [role='slider'] {
-  height: 5.5rem;
+  height: 10rem;
 }
 .b-night [role='slider'] svg {
-  mask-image: linear-gradient(black, transparent 92%);
+  mask-image: linear-gradient(black 40%, transparent);
 }
 .b-night [role='slider'] + div {
   border-color: var(--color-stroke-soft-200);

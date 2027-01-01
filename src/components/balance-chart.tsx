@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 
-import { Money } from '@/components/money';
+import { Money, useFiat } from '@/components/money';
 import { formatUsd, toUsd, type Transaction } from '@/lib/data';
+import { cn } from '@/utils/cn';
 
 const W = 600;
 const H = 150;
@@ -11,8 +12,27 @@ const H = 150;
 const LAST_DAY = 30;
 const dateLabel = (day: number) => new Date(Date.UTC(2026, 9, day)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-/** The last `days` of the balance, walked back from today's total through completed transactions. Drawn from zero. */
-export function BalanceChart({ total, transactions, days = LAST_DAY }: { total: number; transactions: Transaction[]; days?: number }) {
+/** A round axis around the data. The floor is not zero, so every gridline states its value. */
+function axis(points: number[]) {
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const spread = max - min || max || 1;
+  const rough = spread / 3;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = ([1, 2, 5, 10].find((m) => m * power >= rough) ?? 10) * power;
+  const low = Math.max(0, min - spread * 0.34);
+  const high = max + spread * 0.14;
+  const ticks: number[] = [];
+  for (let v = Math.ceil(low / step) * step; v <= high; v += step) ticks.push(v);
+  return { low, high, ticks };
+}
+
+/**
+ * The last `days` of the balance, walked back from today's total through completed transactions.
+ * Drawn from zero, or with `detailed` as steps on a labelled axis with a dot on each day money moved.
+ */
+export function BalanceChart({ total, transactions, days = LAST_DAY, detailed = false }: { total: number; transactions: Transaction[]; days?: number; detailed?: boolean }) {
+  const { symbol, convert } = useFiat();
   const [picked, setDay] = React.useState<number | null>(null);
   // A point picked in a longer range may not exist in a shorter one.
   const day = picked && Math.min(picked, days);
@@ -27,10 +47,16 @@ export function BalanceChart({ total, transactions, days = LAST_DAY }: { total: 
   const points = Array.from({ length: days }, (_, i) =>
     [...byDay].reduce((sum, [d, delta]) => (d <= first + i ? sum + delta : sum), opening),
   );
-  const high = Math.max(...points) || 1;
+  const { low, high, ticks } = detailed ? axis(points) : { low: 0, high: Math.max(...points) || 1, ticks: [] };
   const x = (i: number) => (i / (days - 1)) * W;
-  const y = (v: number) => H - (v / high) * (H - 12);
-  const line = points.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  const y = (v: number) => H - ((v - low) / (high - low)) * (H - 12);
+  // Stepped when detailed, because the balance only moves when a payment completes.
+  const line = points
+    .map((v, i) => `${i ? (detailed ? `H${x(i).toFixed(1)} V` : `L${x(i).toFixed(1)} `) : `M${x(0)} `}${y(v).toFixed(1)}`)
+    .join(' ');
+  const moves = points.flatMap((_, i) => (byDay.has(first + i) ? [i] : []));
+  const labels = days <= 7 ? days : 5;
+  const dates = Array.from({ length: labels }, (_, k) => first + Math.round((k * (days - 1)) / (labels - 1)));
 
   const shown = day ?? days;
   const clamp = (d: number) => Math.min(days, Math.max(1, d));
@@ -60,24 +86,53 @@ export function BalanceChart({ total, transactions, days = LAST_DAY }: { total: 
           setDay(clamp(shown + step));
         }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio='none' className='size-full' aria-hidden>
+        {ticks.map((v) => (
+          <div key={v} aria-hidden className='absolute inset-x-0 border-t border-dashed border-stroke-soft-200' style={{ top: `${(y(v) / H) * 100}%` }}>
+            <span className='absolute bottom-0.5 left-0 text-paragraph-xs text-text-sub-600'>
+              {symbol}{convert(v).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })}
+            </span>
+          </div>
+        ))}
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio='none' className='relative size-full overflow-visible' aria-hidden>
           <path d={`${line} V${H} H0Z`} className='fill-primary-alpha-10' />
           <path d={line} fill='none' strokeWidth={1.5} vectorEffect='non-scaling-stroke' className='stroke-primary-base' />
           {day && <line x1={x(day - 1)} x2={x(day - 1)} y1={0} y2={H} vectorEffect='non-scaling-stroke' className='stroke-stroke-sub-300' />}
         </svg>
+        {/* Dots are HTML so the stretched viewBox cannot squash them. */}
+        {detailed && moves.map((i) => (
+          <span
+            key={i}
+            aria-hidden
+            className='absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary-base bg-bg-white-0'
+            style={{ left: `${(i / (days - 1)) * 100}%`, top: `${(y(points[i]) / H) * 100}%` }}
+          />
+        ))}
         {day && (
           <p
             className='pointer-events-none absolute top-0 whitespace-nowrap rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-2.5 py-1 text-paragraph-xs shadow-regular-md'
             style={{ left: `${at * 100}%`, transform: `translateX(-${at * 100}%)` }}
           >
             {dateLabel(first + day - 1)} · <Money value={points[day - 1]} />
+            {detailed && byDay.has(first + day - 1) && (
+              <span className='text-text-sub-600'>
+                {' '}({byDay.get(first + day - 1)! > 0 && '+'}<Money value={byDay.get(first + day - 1)!} />)
+              </span>
+            )}
           </p>
         )}
       </div>
-      <div className='flex justify-between border-t border-stroke-soft-200 pt-2.5 text-paragraph-xs text-text-sub-600'>
-        <span>{dateLabel(first)} · <Money value={points[0]} /></span>
-        <span className='text-right'>{dateLabel(LAST_DAY)} · <Money value={points[days - 1]} /></span>
-      </div>
+      {detailed ? (
+        <div className='flex justify-between border-t border-stroke-soft-200 pt-2.5 text-paragraph-xs text-text-sub-600'>
+          {dates.map((d, k) => (
+            <span key={d} className={cn(labels > 5 && k % 2 && 'max-sm:invisible')}>{dateLabel(d)}</span>
+          ))}
+        </div>
+      ) : (
+        <div className='flex justify-between border-t border-stroke-soft-200 pt-2.5 text-paragraph-xs text-text-sub-600'>
+          <span>{dateLabel(first)} · <Money value={points[0]} /></span>
+          <span className='text-right'>{dateLabel(LAST_DAY)} · <Money value={points[days - 1]} /></span>
+        </div>
+      )}
     </div>
   );
 }
