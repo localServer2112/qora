@@ -9,12 +9,12 @@ import {
 
 import { BalanceChart } from '@/components/balance-chart';
 import { Logo } from '@/components/logo';
-import { FiatToggle } from '@/components/fiat-toggle';
-import { FiatContext, Money, type Fiat } from '@/components/money';
+import { CurrencySwitch } from '@/components/currency-switch';
+import { FiatContext, Money } from '@/components/money';
 import * as SegmentedControl from '@/components/ui/segmented-control';
 import { PillButton } from '@/components/pill-button';
 import * as Dropdown from '@/components/ui/dropdown';
-import { CODES, toUsd, type Transaction } from '@/lib/data';
+import { CODES, toUsd, type Code, type Transaction } from '@/lib/data';
 import { exportTransactions } from '@/lib/export';
 import { useStore } from '@/lib/store';
 import { cn } from '@/utils/cn';
@@ -35,8 +35,13 @@ function monthWindow(back: number) {
   return { days: new Date(last).getUTCDate(), end: (last - Date.UTC(2026, 9, 0)) / 86_400_000 };
 }
 
-export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boolean; onToggle: () => void; compact: boolean; onFiat: (fiat: Fiat) => void }) {
+export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boolean; onToggle: () => void; compact: boolean; onFiat: (code: Code) => void }) {
   const fiat = React.useContext(FiatContext);
+  const [second, setSecond] = React.useState<Code>('NGN');
+  const pick = (code: Code) => {
+    if (code !== 'USD') setSecond(code);
+    onFiat(code);
+  };
   const router = useRouter();
   const { balances, transactions } = useStore();
   const [range, setRange] = React.useState<Range>('1M');
@@ -59,7 +64,7 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
           <div>
             <div className={cn('flex items-center gap-1', compact ? 'mb-3 gap-2' : 'mt-10 max-md:mt-8')}>
               <h2 className={compact ? 'sr-only' : 'text-paragraph-md text-static-white/70'}>BitQora balance</h2>
-              {compact && <FiatToggle value={fiat} onChange={onFiat} night />}
+              {compact && <CurrencySwitch value={fiat} onChange={pick} second={second} totalUsd={total} />}
               {!compact && (
                 <button
                   type='button'

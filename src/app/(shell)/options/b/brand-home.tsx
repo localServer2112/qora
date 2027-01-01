@@ -2,8 +2,9 @@
 
 import * as React from 'react';
 
-import { FiatContext, type Fiat } from '@/components/money';
+import { FiatContext } from '@/components/money';
 import { OptionSwitcher } from '@/components/option-switcher';
+import type { Code } from '@/lib/data';
 
 import { BrandHero } from './brand-hero';
 import { Activity, Attention, Wallets } from './quiet';
@@ -15,7 +16,7 @@ import './brand-home.css';
 export function BrandHome({ compact = false }: { compact?: boolean }) {
   const [hidden, setHidden] = React.useState(false);
 
-  const [fiat, setFiat] = React.useState<Fiat>('USD');
+  const [fiat, setFiat] = React.useState<Code>('USD');
 
   return (
     <FiatContext.Provider value={fiat}>

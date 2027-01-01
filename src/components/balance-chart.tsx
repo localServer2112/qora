@@ -71,7 +71,7 @@ export function BalanceChart({ total, transactions, days = LAST_DAY, end = LAST_
         aria-valuemin={1}
         aria-valuemax={days}
         aria-valuenow={shown}
-        aria-valuetext={`${dateLabel(first + shown - 1)}: ${formatUsd(points[shown - 1])}`}
+        aria-valuetext={`${dateLabel(first + shown - 1)}: ${symbol}${formatUsd(convert(points[shown - 1]))}`}
         className='relative h-36 outline-none focus-visible:outline-2 focus-visible:outline-primary-base'
         onPointerMove={(e) => {
           const box = e.currentTarget.getBoundingClientRect();
@@ -89,7 +89,7 @@ export function BalanceChart({ total, transactions, days = LAST_DAY, end = LAST_
         {ticks.map((v) => (
           <div key={v} aria-hidden className='absolute inset-x-0 border-t border-dashed border-stroke-soft-200' style={{ top: `${(y(v) / H) * 100}%` }}>
             <span className='absolute bottom-0.5 left-0 text-paragraph-xs text-text-sub-600'>
-              {symbol}{convert(v).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })}
+              {symbol}{convert(v).toLocaleString('en-US', { notation: 'compact', maximumSignificantDigits: 4 })}
             </span>
           </div>
         ))}
