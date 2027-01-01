@@ -65,15 +65,16 @@ export function CurrencySwitch({ value, onChange, second, totalUsd }: {
 }) {
   // The selected currency wins, so the pill can never name one currency over another's figures.
   const other = value === BASE ? second : value;
+  const segment = (on: boolean) => cn(SEGMENT, on ? [ON, 'bg-[var(--b-solid-raised)]'] : OFF);
 
   return (
-    <div role='group' aria-label='Display currency' className='flex gap-1 rounded-full bg-static-white/10 p-1'>
-      <button type='button' aria-pressed={value === BASE} onClick={() => onChange(BASE)} className={cn(SEGMENT, value === BASE ? ON : OFF)}>
+    <div role='group' aria-label='Display currency' className='flex gap-1 rounded-full bg-[var(--b-solid)] p-1'>
+      <button type='button' aria-pressed={value === BASE} onClick={() => onChange(BASE)} className={segment(value === BASE)}>
         <Mark code={BASE} className='size-4' />
         {BASE}
       </button>
       <Dropdown.Root>
-        <Dropdown.Trigger className={cn(SEGMENT, value === BASE ? OFF : ON)}>
+        <Dropdown.Trigger className={segment(value !== BASE)}>
           <Mark code={other} className='size-4' />
           {other}
           <RiArrowDownSLine aria-hidden className='size-4' />

@@ -2,6 +2,9 @@
 .b-night {
   --b-ink: #440286;
   --b-glow: #b794f6;
+  /* Opaque controls, so the dot pattern does not show through them. */
+  --b-solid: #2a1f3d;
+  --b-solid-raised: #44345f;
   --color-primary-base: var(--b-glow);
   --color-primary-alpha-10: rgb(147 87 232 / 48%);
   /* Purple-tinted surfaces for anything that floats on the panel (chart tooltip). */

@@ -21,6 +21,7 @@ import { cn } from '@/utils/cn';
 import { rangeWindow, RangeSwitch, type Range } from './range-switch';
 
 const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 hover:bg-static-white/20 hover:text-static-white hover:ring-static-white/25 focus-visible:bg-static-white/20 focus-visible:text-static-white focus-visible:shadow-none';
+const SOLID = 'bg-[var(--b-solid)] hover:bg-[var(--b-solid-raised)] focus-visible:bg-[var(--b-solid-raised)]';
 
 export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boolean; onToggle: () => void; compact: boolean; onFiat: (code: Code) => void }) {
   const fiat = React.useContext(FiatContext);
@@ -73,11 +74,11 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
             >
               {compact ? 'Send' : 'Send money'}
             </PillButton>
-            <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
+            <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1', compact && SOLID)}>Receive</PillButton>
             {!compact && <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>}
             <Dropdown.Root>
               <Dropdown.Trigger asChild>
-                <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0')}><RiMoreLine className='size-5' /></PillButton>
+                <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0', compact && SOLID)}><RiMoreLine className='size-5' /></PillButton>
               </Dropdown.Trigger>
               <Dropdown.Content align='start' className='w-52'>
                 {compact && (
