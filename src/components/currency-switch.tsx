@@ -47,9 +47,10 @@ function Mark({ code, className }: { code: Code; className: string }) {
   return <span className={cn('flex shrink-0 [&>span]:size-full', className)}><CurrencyMark code={code} /></span>;
 }
 
-const SEGMENT = 'flex h-8 items-center gap-1.5 rounded-full px-3 text-label-sm';
-const ON = 'bg-static-white/15 text-static-white';
-const OFF = 'text-static-white/60 hover:text-static-white';
+/* Shared with the date range pill, so the two dark-panel switches look alike. */
+export const SEGMENT = 'flex h-8 items-center gap-1.5 rounded-full px-3 text-label-sm';
+export const ON = 'bg-static-white/15 text-static-white';
+export const OFF = 'text-static-white/60 hover:text-static-white';
 
 /**
  * The dollar base beside a second currency picked from every supported one.
@@ -62,6 +63,9 @@ export function CurrencySwitch({ value, onChange, second, totalUsd }: {
   second: Code;
   totalUsd: number;
 }) {
+  // The selected currency wins, so the pill can never name one currency over another's figures.
+  const other = value === BASE ? second : value;
+
   return (
     <div role='group' aria-label='Display currency' className='flex gap-1 rounded-full bg-static-white/10 p-1'>
       <button type='button' aria-pressed={value === BASE} onClick={() => onChange(BASE)} className={cn(SEGMENT, value === BASE ? ON : OFF)}>
@@ -70,8 +74,8 @@ export function CurrencySwitch({ value, onChange, second, totalUsd }: {
       </button>
       <Dropdown.Root>
         <Dropdown.Trigger className={cn(SEGMENT, value === BASE ? OFF : ON)}>
-          <Mark code={second} className='size-4' />
-          {second}
+          <Mark code={other} className='size-4' />
+          {other}
           <RiArrowDownSLine aria-hidden className='size-4' />
         </Dropdown.Trigger>
         <Dropdown.Content align='start' className='max-h-[min(18rem,var(--radix-dropdown-menu-content-available-height))] w-72 overflow-y-auto'>

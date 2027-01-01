@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  RiAddLine, RiArrowDownSLine, RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiCheckLine, RiDownloadLine, RiEyeLine,
+  RiAddLine, RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiDownloadLine, RiEyeLine,
   RiEyeOffLine, RiMoreLine,
 } from '@remixicon/react';
 
@@ -11,7 +11,6 @@ import { BalanceChart } from '@/components/balance-chart';
 import { Logo } from '@/components/logo';
 import { CurrencySwitch } from '@/components/currency-switch';
 import { FiatContext, Money } from '@/components/money';
-import * as SegmentedControl from '@/components/ui/segmented-control';
 import { PillButton } from '@/components/pill-button';
 import * as Dropdown from '@/components/ui/dropdown';
 import { CODES, toUsd, type Code, type Transaction } from '@/lib/data';
@@ -19,21 +18,9 @@ import { exportTransactions } from '@/lib/export';
 import { useStore } from '@/lib/store';
 import { cn } from '@/utils/cn';
 
+import { rangeWindow, RangeSwitch, type Range } from './range-switch';
+
 const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 hover:bg-static-white/20 hover:text-static-white hover:ring-static-white/25 focus-visible:bg-static-white/20 focus-visible:text-static-white focus-visible:shadow-none';
-
-/** Days shown, ending today. */
-const RANGES = { '7D': 7, '1M': 30, '3M': 91 };
-type Range = keyof typeof RANGES | 'Custom';
-
-/** The sample data's current month is October 2026; `back` counts months before it. */
-const monthName = (back: number) => new Date(Date.UTC(2026, 9 - back, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-/** A month as the chart sees it: its length and last day, counted as days of October. The current month stops today. */
-function monthWindow(back: number) {
-  if (!back) return { days: 30, end: 30 };
-  const last = Date.UTC(2026, 10 - back, 0);
-  return { days: new Date(last).getUTCDate(), end: (last - Date.UTC(2026, 9, 0)) / 86_400_000 };
-}
 
 export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boolean; onToggle: () => void; compact: boolean; onFiat: (code: Code) => void }) {
   const fiat = React.useContext(FiatContext);
@@ -45,8 +32,7 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
   const router = useRouter();
   const { balances, transactions } = useStore();
   const [range, setRange] = React.useState<Range>('1M');
-  const [back, setBack] = React.useState(0);
-  const { days, end } = range === 'Custom' ? monthWindow(back) : { days: RANGES[range], end: 30 };
+  const { days, end } = rangeWindow(range);
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   const moved = (kind: Transaction['kind']) =>
     transactions.filter((t) => t.kind === kind && t.status === 'Completed' && t.day > end - days && t.day <= end).reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
@@ -121,35 +107,7 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
               </div>
             ))}
           </dl>
-          <div className='flex flex-wrap items-center justify-end gap-2.5 max-md:w-full'>
-            {range === 'Custom' && (
-              <Dropdown.Root>
-                <Dropdown.Trigger asChild>
-                  <PillButton aria-label={`Month: ${monthName(back)}`} className={cn(GLASS, 'h-9 px-4 max-md:w-full')}>
-                    {monthName(back)}
-                    <RiArrowDownSLine aria-hidden className='size-4' />
-                  </PillButton>
-                </Dropdown.Trigger>
-                <Dropdown.Content align='end' className='max-h-72 w-52 overflow-y-auto'>
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <Dropdown.Item key={i} onSelect={() => setBack(i)}>
-                      {monthName(i)}
-                      {i === back && <RiCheckLine aria-label='Selected' className='ml-auto size-4' />}
-                    </Dropdown.Item>
-                  ))}
-                </Dropdown.Content>
-              </Dropdown.Root>
-            )}
-            <SegmentedControl.Root value={range} onValueChange={(v) => setRange(v as Range)} className={cn('max-md:w-full', compact ? 'w-64' : 'w-48')}>
-              <SegmentedControl.List aria-label='Date range' className='rounded-full bg-static-white/10' floatingBgClassName='rounded-full bg-static-white/15'>
-                {([...Object.keys(RANGES), ...(compact ? ['Custom'] : [])] as Range[]).map((key) => (
-                  <SegmentedControl.Trigger key={key} value={key} className='rounded-full text-static-white/60 data-[state=active]:text-static-white'>
-                    {key}
-                  </SegmentedControl.Trigger>
-                ))}
-              </SegmentedControl.List>
-            </SegmentedControl.Root>
-          </div>
+          <RangeSwitch value={range} onChange={setRange} months={compact} />
         </div>
       </div>
 
