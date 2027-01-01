@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { cn } from '@/utils/cn';
 
-const OPTIONS = [['/', 'Current'], ['/options/a', 'A · Calm'], ['/options/b', 'B · Brand'], ['/options/c', 'C · Bento'], ['/options/d', 'D · Calm bento']];
+const OPTIONS = [['/', 'Current'], ['/options/a', 'A · Calm'], ['/options/b', 'B · Brand'], ['/options/c', 'C · Bento'], ['/options/d', 'D · Calm bento'], ['/options/e', 'E · Side actions']];
 
 /** Temporary: flips between the Home designs under review. */
 export function OptionSwitcher() {

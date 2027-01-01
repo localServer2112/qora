@@ -24,7 +24,7 @@ const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 ho
 const RANGES = { '7D': 7, '1M': 30, '3M': 91 };
 type Range = keyof typeof RANGES;
 
-export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
+export function BrandHero({ hidden, onToggle, actionsBeside }: { hidden: boolean; onToggle: () => void; actionsBeside: boolean }) {
   const router = useRouter();
   const { balances, transactions } = useStore();
   const [range, setRange] = React.useState<Range>('1M');
@@ -41,44 +41,48 @@ export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () 
           Welcome, Demo
         </h1>
 
-        <div className='mt-10 flex items-center gap-1 max-md:mt-8'>
-          <h2 className='text-paragraph-md text-static-white/70'>BitQora balance</h2>
-          <button
-            type='button'
-            onClick={onToggle}
-            aria-label={hidden ? 'Show balance' : 'Hide balance'}
-            className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
-          >
-            {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
-          </button>
-        </div>
-        <p className='b-figure'><Money value={total} hidden={hidden} /></p>
+        <div className={cn(actionsBeside && 'flex flex-wrap items-end justify-between gap-x-8')}>
+          <div>
+            <div className='mt-10 flex items-center gap-1 max-md:mt-8'>
+              <h2 className='text-paragraph-md text-static-white/70'>BitQora balance</h2>
+              <button
+                type='button'
+                onClick={onToggle}
+                aria-label={hidden ? 'Show balance' : 'Hide balance'}
+                className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
+              >
+                {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
+              </button>
+            </div>
+            <p className='b-figure'><Money value={total} hidden={hidden} /></p>
+          </div>
 
-        <div className='mt-9 flex flex-wrap gap-2.5 max-md:mt-7'>
-          <PillButton
-            href='/send'
-            icon={RiArrowRightUpLine}
-            className='h-11 bg-static-white px-6 text-[var(--b-ink)] hover:bg-static-white/90 max-md:w-full'
-          >
-            Send money
-          </PillButton>
-          <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
-          <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>
-          <Dropdown.Root>
-            <Dropdown.Trigger asChild>
-              <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0')}><RiMoreLine className='size-5' /></PillButton>
-            </Dropdown.Trigger>
-            <Dropdown.Content align='start' className='w-52'>
-              <Dropdown.Item onSelect={() => router.push('/invoices/new')}>
-                <Dropdown.ItemIcon as={RiAddLine} />
-                Create invoice
-              </Dropdown.Item>
-              <Dropdown.Item onSelect={() => exportTransactions(transactions)}>
-                <Dropdown.ItemIcon as={RiDownloadLine} />
-                Export report
-              </Dropdown.Item>
-            </Dropdown.Content>
-          </Dropdown.Root>
+          <div className={cn('flex flex-wrap gap-2.5', actionsBeside ? 'mt-7 max-md:w-full md:mb-1.5' : 'mt-9 w-full max-md:mt-7')}>
+            <PillButton
+              href='/send'
+              icon={RiArrowRightUpLine}
+              className='h-11 bg-static-white px-6 text-[var(--b-ink)] hover:bg-static-white/90 max-md:w-full'
+            >
+              Send money
+            </PillButton>
+            <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
+            <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>
+            <Dropdown.Root>
+              <Dropdown.Trigger asChild>
+                <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0')}><RiMoreLine className='size-5' /></PillButton>
+              </Dropdown.Trigger>
+              <Dropdown.Content align='start' className='w-52'>
+                <Dropdown.Item onSelect={() => router.push('/invoices/new')}>
+                  <Dropdown.ItemIcon as={RiAddLine} />
+                  Create invoice
+                </Dropdown.Item>
+                <Dropdown.Item onSelect={() => exportTransactions(transactions)}>
+                  <Dropdown.ItemIcon as={RiDownloadLine} />
+                  Export report
+                </Dropdown.Item>
+              </Dropdown.Content>
+            </Dropdown.Root>
+          </div>
         </div>
 
         <div className='mt-7 flex flex-wrap items-end justify-between gap-4'>
