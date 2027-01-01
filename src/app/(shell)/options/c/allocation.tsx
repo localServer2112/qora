@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 
 import { Money } from '@/components/money';
-import { CODES, CURRENCIES, formatAsset, toUsd, type Balances } from '@/lib/data';
+import { CODES, CURRENCIES, formatAsset, toUsd, type Balances, type Code } from '@/lib/data';
 
 import { treemap } from './treemap';
 
@@ -18,8 +18,8 @@ const FILLS = [
   ['var(--wallet-6)', 'text-[var(--wallet-6-ink)]'],
 ];
 
-/** Every funded wallet as a block sized by its dollar value. */
-export function Allocation({ balances, hidden }: { balances: Balances; hidden: boolean }) {
+/** Every funded wallet as a block sized by its dollar value. A block opens Wallets, or calls `onSelect` when already there. */
+export function Allocation({ balances, hidden, onSelect }: { balances: Balances; hidden: boolean; onSelect?: (code: Code) => void }) {
   const funded = CODES.filter((c) => balances[c] > 0).sort((a, b) => toUsd(balances[b], b) - toUsd(balances[a], a));
   const total = funded.reduce((sum, c) => sum + toUsd(balances[c], c), 0);
   if (!funded.length) return <p className='text-text-sub-600'>No funds in any wallet yet.</p>;
@@ -34,16 +34,18 @@ export function Allocation({ balances, hidden }: { balances: Balances; hidden: b
       {funded.map((code, i) => {
         const usd = toUsd(balances[code], code);
         const [fill, ink] = FILLS[i % FILLS.length];
+        // One of the two, so the shared props stay in one place.
+        const Face = (onSelect ? 'button' : Link) as React.ElementType;
         const position = {
           '--x': `${wide[i].x}%`, '--y': `${wide[i].y}%`, '--w': `${wide[i].w}%`, '--h': `${wide[i].h}%`,
           '--tx': `${tall[i].x}%`, '--ty': `${tall[i].y}%`, '--tw': `${tall[i].w}%`, '--th': `${tall[i].h}%`,
         } as React.CSSProperties;
         return (
           <li key={code} className='bento-block' style={position}>
-            <Link
-              href='/wallets'
+            <Face
+              {...(onSelect ? { type: 'button' as const, onClick: () => onSelect(code) } : { href: '/wallets' })}
               title={hidden ? CURRENCIES[code].name : `${CURRENCIES[code].name}: ${formatAsset(balances[code], code)}`}
-              className={`bento-face flex size-full flex-col justify-between overflow-hidden rounded-xl p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current ${ink}`}
+              className={`bento-face flex size-full flex-col justify-between overflow-hidden text-left rounded-xl p-3.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current ${ink}`}
               style={{ background: fill }}
             >
               <span className='flex items-baseline justify-between gap-2'>
@@ -56,7 +58,7 @@ export function Allocation({ balances, hidden }: { balances: Balances; hidden: b
                   <Money value={usd} hidden={hidden} short />
                 </span>
               </span>
-            </Link>
+            </Face>
           </li>
         );
       })}

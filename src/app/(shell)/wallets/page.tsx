@@ -12,7 +12,6 @@ import { FilterSelect } from '@/components/filter-select';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { PillButton } from '@/components/pill-button';
-import { StatCard } from '@/components/stat-card';
 import { TransactionsTable } from '@/components/transactions-table';
 import * as Checkbox from '@/components/ui/checkbox';
 import * as CompactButton from '@/components/ui/compact-button';
@@ -22,6 +21,9 @@ import * as Table from '@/components/ui/table';
 import { CODES, CURRENCIES, formatAsset, pendingUsd, toUsd, type Code } from '@/lib/data';
 import { exportCsv } from '@/lib/export';
 import { useStore } from '@/lib/store';
+
+import { Allocation } from '../options/c/allocation';
+import '../options/c/bento.css';
 
 const FIAT: Code[] = ['NGN', 'USD', 'CNY', 'EUR', 'GBP'];
 const category = (code: Code) => (FIAT.includes(code) ? 'Fiat' : code === 'USDT' || code === 'USDC' ? 'Stablecoin' : 'Crypto');
@@ -35,6 +37,7 @@ export default function WalletsPage() {
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   // A wallet holding funds is always shown.
   const shown = CODES.filter((code) => balances[code] > 0 || !hiddenWallets.includes(code));
+  const empty = CODES.filter((code) => !balances[code]);
   const activity = transactions.filter((t) => asset === 'all' || t.asset === asset || t.settledAs === asset);
 
   const viewActivity = (code: Code) => {
@@ -44,7 +47,7 @@ export default function WalletsPage() {
 
   return (
     <>
-      <PageHeader title='Wallets' description='Manage crypto, stablecoin and fiat balances, deposit addresses and bank details.'>
+      <PageHeader title='Wallets' description='Manage crypto and fiat balances.'>
         <PillButton
           icon={RiDownloadLine}
           onClick={() => exportCsv('bitqora-wallets.csv', [['Asset', 'Name', 'Balance', 'USD value'], ...shown.map((c) => [c, CURRENCIES[c].name, balances[c], toUsd(balances[c], c).toFixed(2)])])}
@@ -55,11 +58,23 @@ export default function WalletsPage() {
         <PillButton primary icon={RiArrowLeftDownLine} href='/receive'>Receive funds</PillButton>
       </PageHeader>
 
-      <div className='grid gap-4 md:grid-cols-3'>
-        <StatCard value={<Money value={total} />} label='Available portfolio' note='USD equivalent' />
-        <StatCard value={<Money value={pendingUsd(transactions)} />} label='Pending funds' note='Not included in available balances' />
-        <StatCard value={CODES.length} label='Supported currencies' note='Crypto, stablecoins and fiat' />
-      </div>
+      <section aria-label='Portfolio' className='bento-c grid gap-6 rounded-3xl border border-stroke-soft-200 p-6 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] max-md:p-4'>
+        <dl className='space-y-5'>
+          {[
+            { label: 'Available portfolio', value: total },
+            { label: 'Pending funds', value: pendingUsd(transactions) },
+          ].map(({ label, value }) => (
+            <div key={label}>
+              <dt className='text-label-sm'>{label}</dt>
+              <dd className='mt-1 text-title-h5'><Money value={value} /></dd>
+            </div>
+          ))}
+        </dl>
+        <div className='flex min-w-0 flex-col'>
+          <Allocation balances={balances} hidden={false} onSelect={viewActivity} />
+          {empty.length > 0 && <p className='mt-4 text-paragraph-xs text-text-sub-600'>Empty: {empty.join(', ')}</p>}
+        </div>
+      </section>
 
       <div className='mb-2 mt-9 flex flex-wrap items-center gap-2.5'>
         <h2 className='mr-auto text-label-lg'>Business wallets</h2>
