@@ -28,15 +28,15 @@ function axis(points: number[]) {
 }
 
 /**
- * The last `days` of the balance, walked back from today's total through completed transactions.
+ * `days` of the balance up to `end` (a day of October; today by default), walked back from today's total through completed transactions.
  * Drawn from zero, or with `detailed` as steps on a labelled axis with a dot on each day money moved.
  */
-export function BalanceChart({ total, transactions, days = LAST_DAY, detailed = false }: { total: number; transactions: Transaction[]; days?: number; detailed?: boolean }) {
+export function BalanceChart({ total, transactions, days = LAST_DAY, end = LAST_DAY, detailed = false }: { total: number; transactions: Transaction[]; days?: number; end?: number; detailed?: boolean }) {
   const { symbol, convert } = useFiat();
   const [picked, setDay] = React.useState<number | null>(null);
   // A point picked in a longer range may not exist in a shorter one.
   const day = picked && Math.min(picked, days);
-  const first = LAST_DAY - days + 1;
+  const first = end - days + 1;
   const byDay = new Map<number, number>();
   for (const t of transactions) {
     if (t.status !== 'Completed' || t.kind === 'Converted') continue;
@@ -130,7 +130,7 @@ export function BalanceChart({ total, transactions, days = LAST_DAY, detailed = 
       ) : (
         <div className='flex justify-between border-t border-stroke-soft-200 pt-2.5 text-paragraph-xs text-text-sub-600'>
           <span>{dateLabel(first)} · <Money value={points[0]} /></span>
-          <span className='text-right'>{dateLabel(LAST_DAY)} · <Money value={points[days - 1]} /></span>
+          <span className='text-right'>{dateLabel(end)} · <Money value={points[days - 1]} /></span>
         </div>
       )}
     </div>

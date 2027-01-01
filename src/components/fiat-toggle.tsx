@@ -2,6 +2,7 @@
 
 import * as SegmentedControl from '@/components/ui/segmented-control';
 import type { Fiat } from '@/components/money';
+import { cn } from '@/utils/cn';
 
 /* Flag artwork: national colours, so deliberately not theme tokens. */
 const FLAGS: Record<Fiat, React.ReactNode> = {
@@ -21,12 +22,13 @@ const FLAGS: Record<Fiat, React.ReactNode> = {
   ),
 };
 
-export function FiatToggle({ value, onChange }: { value: Fiat; onChange: (value: Fiat) => void }) {
+/** `night` is for dark surfaces such as the brand panel. */
+export function FiatToggle({ value, onChange, night }: { value: Fiat; onChange: (value: Fiat) => void; night?: boolean }) {
   return (
     <SegmentedControl.Root value={value} onValueChange={(v) => onChange(v as Fiat)} className='w-44'>
-      <SegmentedControl.List aria-label='Display currency' className='rounded-full bg-bg-soft-200' floatingBgClassName='rounded-full'>
+      <SegmentedControl.List aria-label='Display currency' className={cn('rounded-full', night ? 'bg-static-white/10' : 'bg-bg-soft-200')} floatingBgClassName={cn('rounded-full', night && 'bg-static-white/15')}>
         {(['NGN', 'USD'] as const).map((code) => (
-          <SegmentedControl.Trigger key={code} value={code} className='rounded-full text-text-sub-600'>
+          <SegmentedControl.Trigger key={code} value={code} className={cn('rounded-full', night ? 'text-static-white/60 data-[state=active]:text-static-white' : 'text-text-sub-600')}>
             <svg viewBox='0 0 18 18' className='size-4 shrink-0 rounded-full' aria-hidden>{FLAGS[code]}</svg>
             {code}
           </SegmentedControl.Trigger>

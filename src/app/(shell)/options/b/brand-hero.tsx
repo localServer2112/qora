@@ -3,13 +3,14 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  RiAddLine, RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiDownloadLine, RiEyeLine,
+  RiAddLine, RiArrowDownSLine, RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiCheckLine, RiDownloadLine, RiEyeLine,
   RiEyeOffLine, RiMoreLine,
 } from '@remixicon/react';
 
 import { BalanceChart } from '@/components/balance-chart';
 import { Logo } from '@/components/logo';
-import { Money } from '@/components/money';
+import { FiatToggle } from '@/components/fiat-toggle';
+import { FiatContext, Money, type Fiat } from '@/components/money';
 import * as SegmentedControl from '@/components/ui/segmented-control';
 import { PillButton } from '@/components/pill-button';
 import * as Dropdown from '@/components/ui/dropdown';
@@ -22,15 +23,28 @@ const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 ho
 
 /** Days shown, ending today. */
 const RANGES = { '7D': 7, '1M': 30, '3M': 91 };
-type Range = keyof typeof RANGES;
+type Range = keyof typeof RANGES | 'Custom';
 
-export function BrandHero({ hidden, onToggle, compact }: { hidden: boolean; onToggle: () => void; compact: boolean }) {
+/** The sample data's current month is October 2026; `back` counts months before it. */
+const monthName = (back: number) => new Date(Date.UTC(2026, 9 - back, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** A month as the chart sees it: its length and last day, counted as days of October. The current month stops today. */
+function monthWindow(back: number) {
+  if (!back) return { days: 30, end: 30 };
+  const last = Date.UTC(2026, 10 - back, 0);
+  return { days: new Date(last).getUTCDate(), end: (last - Date.UTC(2026, 9, 0)) / 86_400_000 };
+}
+
+export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boolean; onToggle: () => void; compact: boolean; onFiat: (fiat: Fiat) => void }) {
+  const fiat = React.useContext(FiatContext);
   const router = useRouter();
   const { balances, transactions } = useStore();
   const [range, setRange] = React.useState<Range>('1M');
+  const [back, setBack] = React.useState(0);
+  const { days, end } = range === 'Custom' ? monthWindow(back) : { days: RANGES[range], end: 30 };
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   const moved = (kind: Transaction['kind']) =>
-    transactions.filter((t) => t.kind === kind && t.status === 'Completed' && t.day > 30 - RANGES[range]).reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
+    transactions.filter((t) => t.kind === kind && t.status === 'Completed' && t.day > end - days && t.day <= end).reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
 
   return (
     <section aria-label='Balance' className='b-night brand-panel dark relative overflow-hidden rounded-[28px] text-static-white ring-1 ring-inset ring-static-white/10'>
@@ -43,18 +57,21 @@ export function BrandHero({ hidden, onToggle, compact }: { hidden: boolean; onTo
 
         <div className={cn(compact && 'flex flex-wrap items-end justify-between gap-x-8')}>
           <div>
-            <div className={cn('flex items-center gap-1', !compact && 'mt-10 max-md:mt-8')}>
-              <h2 className='text-paragraph-md text-static-white/70'>BitQora balance</h2>
-              <button
-                type='button'
-                onClick={onToggle}
-                aria-label={hidden ? 'Show balance' : 'Hide balance'}
-                className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
-              >
-                {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
-              </button>
+            <div className={cn('flex items-center gap-1', compact ? 'mb-3 gap-2' : 'mt-10 max-md:mt-8')}>
+              <h2 className={compact ? 'sr-only' : 'text-paragraph-md text-static-white/70'}>BitQora balance</h2>
+              {compact && <FiatToggle value={fiat} onChange={onFiat} night />}
+              {!compact && (
+                <button
+                  type='button'
+                  onClick={onToggle}
+                  aria-label={hidden ? 'Show balance' : 'Hide balance'}
+                  className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
+                >
+                  {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
+                </button>
+              )}
             </div>
-            <p className='b-figure'><Money value={total} hidden={hidden} /></p>
+            <p className='b-figure' data-long={fiat === 'NGN' || undefined}><Money value={total} hidden={hidden} /></p>
           </div>
 
           <div className={cn('flex flex-wrap gap-2.5', compact ? 'mt-7 max-md:w-full md:mb-1.5' : 'mt-9 w-full max-md:mt-7')}>
@@ -63,7 +80,7 @@ export function BrandHero({ hidden, onToggle, compact }: { hidden: boolean; onTo
               icon={RiArrowRightUpLine}
               className='h-11 bg-static-white px-6 text-[var(--b-ink)] hover:bg-static-white/90 max-md:w-full'
             >
-              Send money
+              {compact ? 'Send' : 'Send money'}
             </PillButton>
             <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
             <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>
@@ -99,21 +116,41 @@ export function BrandHero({ hidden, onToggle, compact }: { hidden: boolean; onTo
               </div>
             ))}
           </dl>
-          <SegmentedControl.Root value={range} onValueChange={(v) => setRange(v as Range)} className='w-48 max-md:w-full'>
-            <SegmentedControl.List aria-label='Date range' className='rounded-full bg-static-white/10' floatingBgClassName='rounded-full bg-static-white/15'>
-              {(Object.keys(RANGES) as Range[]).map((key) => (
-                <SegmentedControl.Trigger key={key} value={key} className='rounded-full text-static-white/60 data-[state=active]:text-static-white'>
-                  {key}
-                </SegmentedControl.Trigger>
-              ))}
-            </SegmentedControl.List>
-          </SegmentedControl.Root>
+          <div className='flex flex-wrap items-center justify-end gap-2.5 max-md:w-full'>
+            {range === 'Custom' && (
+              <Dropdown.Root>
+                <Dropdown.Trigger asChild>
+                  <PillButton aria-label={`Month: ${monthName(back)}`} className={cn(GLASS, 'h-9 px-4 max-md:w-full')}>
+                    {monthName(back)}
+                    <RiArrowDownSLine aria-hidden className='size-4' />
+                  </PillButton>
+                </Dropdown.Trigger>
+                <Dropdown.Content align='end' className='max-h-72 w-52 overflow-y-auto'>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <Dropdown.Item key={i} onSelect={() => setBack(i)}>
+                      {monthName(i)}
+                      {i === back && <RiCheckLine aria-label='Selected' className='ml-auto size-4' />}
+                    </Dropdown.Item>
+                  ))}
+                </Dropdown.Content>
+              </Dropdown.Root>
+            )}
+            <SegmentedControl.Root value={range} onValueChange={(v) => setRange(v as Range)} className={cn('max-md:w-full', compact ? 'w-64' : 'w-48')}>
+              <SegmentedControl.List aria-label='Date range' className='rounded-full bg-static-white/10' floatingBgClassName='rounded-full bg-static-white/15'>
+                {([...Object.keys(RANGES), ...(compact ? ['Custom'] : [])] as Range[]).map((key) => (
+                  <SegmentedControl.Trigger key={key} value={key} className='rounded-full text-static-white/60 data-[state=active]:text-static-white'>
+                    {key}
+                  </SegmentedControl.Trigger>
+                ))}
+              </SegmentedControl.List>
+            </SegmentedControl.Root>
+          </div>
         </div>
       </div>
 
       {/* Same height when hidden, so nothing below jumps. */}
       <div className='relative mt-5 h-[212px] px-10 pb-4 max-md:px-5'>
-        {!hidden && <BalanceChart total={total} transactions={transactions} days={RANGES[range]} detailed />}
+        {!hidden && <BalanceChart total={total} transactions={transactions} days={days} end={end} detailed />}
       </div>
     </section>
   );

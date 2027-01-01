@@ -48,7 +48,7 @@ export function Wallets({ hidden }: { hidden: boolean }) {
         {top.map((code) => (
           <li key={code} className={TILE}>
             <CurrencyMark code={code} />
-            <p className='mt-4 text-title-h6'><Money value={toUsd(balances[code], code)} hidden={hidden} /></p>
+            <p className='mt-4 text-title-h6'><Money value={toUsd(balances[code], code)} hidden={hidden} short /></p>
             <p className='text-paragraph-xs text-text-sub-600'>
               <span className='sr-only'>{CURRENCIES[code].name}: </span>
               {hidden ? `•••• ${code}` : formatAsset(balances[code], code)}
@@ -57,7 +57,7 @@ export function Wallets({ hidden }: { hidden: boolean }) {
         ))}
         <li className={TILE}>
           <span aria-hidden className='flex size-9 items-center justify-center rounded-full bg-bg-white-0 text-label-xs text-text-sub-600'>+{CODES.length - 5}</span>
-          <p className='mt-4 text-title-h6'><Money value={rest} hidden={hidden} /></p>
+          <p className='mt-4 text-title-h6'><Money value={rest} hidden={hidden} short /></p>
           <p className='text-paragraph-xs text-text-sub-600'>Other currencies</p>
         </li>
       </ul>
