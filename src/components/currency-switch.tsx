@@ -56,12 +56,14 @@ export const OFF = 'text-static-white/60 hover:text-static-white';
  * The dollar base beside a second currency picked from every supported one.
  * Drawn for the dark brand panel. `totalUsd` previews the balance in each.
  */
-export function CurrencySwitch({ value, onChange, second, totalUsd }: {
+export function CurrencySwitch({ value, onChange, second, totalUsd, hidden }: {
   value: Code;
   onChange: (code: Code) => void;
   /** The last non-dollar currency picked, shown while dollars are selected. */
   second: Code;
   totalUsd: number;
+  /** Keeps the previews masked while the balance is hidden. */
+  hidden?: boolean;
 }) {
   // The selected currency wins, so the pill can never name one currency over another's figures.
   const other = value === BASE ? second : value;
@@ -88,7 +90,7 @@ export function CurrencySwitch({ value, onChange, second, totalUsd }: {
                   <Mark code={code} className='size-5' />
                   <span className='flex-1 text-label-sm'>{code}<span className='sr-only'> {CURRENCIES[code].name}</span></span>
                   <span className='text-paragraph-xs tabular-nums text-text-sub-600'>
-                    {CURRENCIES[code].glyph}{formatIn(totalUsd / CURRENCIES[code].usd, code)}
+                    {hidden ? '••••••' : `${CURRENCIES[code].glyph}${formatIn(totalUsd / CURRENCIES[code].usd, code)}`}
                   </span>
                 </Dropdown.Item>
               ))}

@@ -49,19 +49,17 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
 
         <div className={cn(compact && 'flex flex-wrap items-end justify-between gap-x-8')}>
           <div>
-            <div className={cn('flex items-center gap-1', compact ? 'flex-col items-start mb-1 gap-5' : 'mt-10 max-md:mt-8')}>
-              <h2 className={cn('text-paragraph-md text-static-white/70', compact && 'order-last')}>{compact ? 'Total balance' : 'BitQora balance'}</h2>
-              {compact && <CurrencySwitch value={fiat} onChange={pick} second={second} totalUsd={total} />}
-              {!compact && (
-                <button
-                  type='button'
-                  onClick={onToggle}
-                  aria-label={hidden ? 'Show balance' : 'Hide balance'}
-                  className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
-                >
-                  {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
-                </button>
-              )}
+            {compact && <div className='w-max'><CurrencySwitch value={fiat} onChange={pick} second={second} totalUsd={total} hidden={hidden} /></div>}
+            <div className={cn('flex items-center gap-1', compact ? 'mt-3' : 'mt-10 max-md:mt-8')}>
+              <h2 className='text-paragraph-md text-static-white/70'>{compact ? 'Total balance' : 'BitQora balance'}</h2>
+              <button
+                type='button'
+                onClick={onToggle}
+                aria-label={hidden ? 'Show balance' : 'Hide balance'}
+                className='flex size-10 items-center justify-center rounded-full text-static-white/70 hover:bg-static-white/10 hover:text-static-white'
+              >
+                {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
+              </button>
             </div>
             <p className='b-figure' data-long={fiat === 'NGN' || undefined}><Money value={total} hidden={hidden} /></p>
           </div>
