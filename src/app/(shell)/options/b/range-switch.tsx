@@ -25,7 +25,7 @@ export function rangeWindow(range: Range) {
 
 export function RangeSwitch({ value, onChange, months }: { value: Range; onChange: (range: Range) => void; months?: boolean }) {
   const picked = typeof value === 'number';
-  const segment = (on: boolean) => cn(SEGMENT, 'min-w-12 justify-center max-md:flex-1', on ? ON : OFF);
+  const segment = (on: boolean) => cn(SEGMENT, 'justify-center max-md:flex-1', months ? 'h-7 min-w-8 gap-1 px-2' : 'min-w-12', on ? ON : OFF);
 
   return (
     <div role='group' aria-label='Date range' className='flex gap-1 rounded-full bg-static-white/10 p-1 max-md:w-full'>

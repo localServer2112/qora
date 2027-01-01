@@ -38,8 +38,8 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
     transactions.filter((t) => t.kind === kind && t.status === 'Completed' && t.day > end - days && t.day <= end).reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
 
   return (
-    <section aria-label='Balance' className='b-night brand-panel dark relative overflow-hidden rounded-[28px] text-static-white ring-1 ring-inset ring-static-white/10'>
-      <Logo className='pointer-events-none absolute -right-12 -top-16 size-72 text-static-white/[0.05] max-md:-right-20 max-md:size-56' />
+    <section aria-label='Balance' data-compact={compact || undefined} className='b-night brand-panel dark relative overflow-hidden rounded-[28px] text-static-white ring-1 ring-inset ring-static-white/10'>
+      {!compact && <Logo className='pointer-events-none absolute -right-12 -top-16 size-72 text-static-white/[0.05] max-md:-right-20 max-md:size-56' />}
       <div className='relative px-10 pt-9 max-md:px-5 max-md:pt-6'>
         <h1 className={compact ? 'sr-only' : 'flex items-center gap-2.5 text-label-md text-static-white'}>
           <Logo className='size-5' />
@@ -48,8 +48,8 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
 
         <div className={cn(compact && 'flex flex-wrap items-end justify-between gap-x-8')}>
           <div>
-            <div className={cn('flex items-center gap-1', compact ? 'mb-3 gap-2' : 'mt-10 max-md:mt-8')}>
-              <h2 className={compact ? 'sr-only' : 'text-paragraph-md text-static-white/70'}>BitQora balance</h2>
+            <div className={cn('flex items-center gap-1', compact ? 'flex-col items-start mb-1 gap-5' : 'mt-10 max-md:mt-8')}>
+              <h2 className={cn('text-paragraph-md text-static-white/70', compact && 'order-last')}>{compact ? 'Total balance' : 'BitQora balance'}</h2>
               {compact && <CurrencySwitch value={fiat} onChange={pick} second={second} totalUsd={total} />}
               {!compact && (
                 <button
@@ -74,13 +74,19 @@ export function BrandHero({ hidden, onToggle, compact, onFiat }: { hidden: boole
               {compact ? 'Send' : 'Send money'}
             </PillButton>
             <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
-            <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>
+            {!compact && <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>}
             <Dropdown.Root>
               <Dropdown.Trigger asChild>
                 <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0')}><RiMoreLine className='size-5' /></PillButton>
               </Dropdown.Trigger>
               <Dropdown.Content align='start' className='w-52'>
-                <Dropdown.Item onSelect={() => router.push('/invoices/new')}>
+                {compact && (
+                <Dropdown.Item onSelect={() => router.push('/convert')}>
+                  <Dropdown.ItemIcon as={RiArrowLeftRightLine} />
+                  Convert
+                </Dropdown.Item>
+              )}
+              <Dropdown.Item onSelect={() => router.push('/invoices/new')}>
                   <Dropdown.ItemIcon as={RiAddLine} />
                   Create invoice
                 </Dropdown.Item>
