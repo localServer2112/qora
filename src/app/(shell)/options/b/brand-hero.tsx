@@ -10,6 +10,7 @@ import {
 import { BalanceChart } from '@/components/balance-chart';
 import { Logo } from '@/components/logo';
 import { Money } from '@/components/money';
+import * as SegmentedControl from '@/components/ui/segmented-control';
 import { PillButton } from '@/components/pill-button';
 import * as Dropdown from '@/components/ui/dropdown';
 import { CODES, toUsd, type Transaction } from '@/lib/data';
@@ -19,12 +20,17 @@ import { cn } from '@/utils/cn';
 
 const GLASS = 'h-11 bg-static-white/10 text-static-white ring-static-white/15 hover:bg-static-white/20 hover:text-static-white hover:ring-static-white/25 focus-visible:bg-static-white/20 focus-visible:text-static-white focus-visible:shadow-none';
 
+/** Days shown, ending today. */
+const RANGES = { '7D': 7, '1M': 30, '3M': 91 };
+type Range = keyof typeof RANGES;
+
 export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
   const router = useRouter();
   const { balances, transactions } = useStore();
+  const [range, setRange] = React.useState<Range>('1M');
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
   const moved = (kind: Transaction['kind']) =>
-    transactions.filter((t) => t.kind === kind && t.status === 'Completed').reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
+    transactions.filter((t) => t.kind === kind && t.status === 'Completed' && t.day > 30 - RANGES[range]).reduce((sum, t) => sum + toUsd(t.amount, t.asset), 0);
 
   return (
     <section aria-label='Balance' className='b-night brand-panel dark relative overflow-hidden rounded-[28px] text-static-white ring-1 ring-inset ring-static-white/10'>
@@ -46,24 +52,7 @@ export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () 
             {hidden ? <RiEyeOffLine className='size-5' /> : <RiEyeLine className='size-5' />}
           </button>
         </div>
-        <div className='flex flex-wrap items-end justify-between gap-x-10 gap-y-3'>
-          <p className='b-figure'><Money value={total} hidden={hidden} /></p>
-          <dl className='flex flex-wrap items-center gap-x-6 gap-y-1 pb-3 text-paragraph-md max-md:pb-0'>
-            <dt className='sr-only'>Period</dt>
-            <dd className='text-static-white/60 max-md:w-full'>October 2026</dd>
-            {[
-              { label: 'in', value: moved('Received'), icon: RiArrowLeftDownLine, tone: 'text-success-base' },
-              { label: 'out', value: -moved('Sent'), icon: RiArrowRightUpLine, tone: 'text-static-white/60' },
-            ].map(({ label, value, icon: Icon, tone }) => (
-              <div key={label} className='flex items-center gap-1.5'>
-                <dt className='sr-only'>Money {label}</dt>
-                <Icon aria-hidden className={cn('size-4', tone)} />
-                <dd><Money value={value} hidden={hidden} /></dd>
-                <span aria-hidden className='text-static-white/60'>{label}</span>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <p className='b-figure'><Money value={total} hidden={hidden} /></p>
 
         <div className='mt-9 flex flex-wrap gap-2.5 max-md:mt-7'>
           <PillButton
@@ -75,13 +64,12 @@ export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () 
           </PillButton>
           <PillButton href='/receive' icon={RiArrowLeftDownLine} className={cn(GLASS, 'max-md:flex-1')}>Receive</PillButton>
           <PillButton href='/convert' icon={RiArrowLeftRightLine} className={cn(GLASS, 'max-md:flex-1')}>Convert</PillButton>
-          <PillButton href='/invoices/new' icon={RiAddLine} className={cn(GLASS, 'max-md:hidden')}>Create invoice</PillButton>
           <Dropdown.Root>
             <Dropdown.Trigger asChild>
               <PillButton aria-label='More actions' className={cn(GLASS, 'w-11 px-0')}><RiMoreLine className='size-5' /></PillButton>
             </Dropdown.Trigger>
             <Dropdown.Content align='start' className='w-52'>
-              <Dropdown.Item className='md:hidden' onSelect={() => router.push('/invoices/new')}>
+              <Dropdown.Item onSelect={() => router.push('/invoices/new')}>
                 <Dropdown.ItemIcon as={RiAddLine} />
                 Create invoice
               </Dropdown.Item>
@@ -92,11 +80,36 @@ export function BrandHero({ hidden, onToggle }: { hidden: boolean; onToggle: () 
             </Dropdown.Content>
           </Dropdown.Root>
         </div>
+
+        <div className='mt-7 flex flex-wrap items-end justify-between gap-4'>
+          <dl className='flex flex-wrap gap-x-10 gap-y-4'>
+            {[
+              { label: 'Money in', value: moved('Received'), tone: 'text-success-base', sign: '+' },
+              { label: 'Money out', value: -moved('Sent'), tone: 'text-static-white', sign: '' },
+            ].map(({ label, value, tone, sign }) => (
+              <div key={label}>
+                <dt className='text-paragraph-xs text-static-white/60'>{label}</dt>
+                <dd className={cn('mt-0.5 whitespace-nowrap text-title-h6', tone)}>
+                  {!hidden && sign}<Money value={value} hidden={hidden} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <SegmentedControl.Root value={range} onValueChange={(v) => setRange(v as Range)} className='w-48 max-md:w-full'>
+            <SegmentedControl.List aria-label='Date range' className='rounded-full bg-static-white/10' floatingBgClassName='rounded-full bg-static-white/15'>
+              {(Object.keys(RANGES) as Range[]).map((key) => (
+                <SegmentedControl.Trigger key={key} value={key} className='rounded-full text-static-white/60 data-[state=active]:text-static-white'>
+                  {key}
+                </SegmentedControl.Trigger>
+              ))}
+            </SegmentedControl.List>
+          </SegmentedControl.Root>
+        </div>
       </div>
 
       {/* Same height when hidden, so nothing below jumps. */}
       <div className='relative mt-5 h-[140px] px-10 pb-4 max-md:px-5'>
-        {!hidden && <BalanceChart total={total} transactions={transactions} />}
+        {!hidden && <BalanceChart total={total} transactions={transactions} days={RANGES[range]} />}
       </div>
     </section>
   );
