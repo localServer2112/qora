@@ -13,7 +13,7 @@ function sources(rows: Transaction[]): [string, number][] {
 }
 
 /** Money in and out on one shared scale: the bar lengths are the comparison. */
-export function Flow({ moneyIn, moneyOut, hidden }: { moneyIn: Transaction[]; moneyOut: Transaction[]; hidden: boolean }) {
+export function Flow({ moneyIn, moneyOut }: { moneyIn: Transaction[]; moneyOut: Transaction[] }) {
   const rows = [
     { label: 'Money in', icon: RiArrowLeftDownLine, parts: sources(moneyIn), colours: ['var(--in-1)', 'var(--in-2)', 'var(--in-3)'] },
     { label: 'Money out', icon: RiArrowRightUpLine, parts: sources(moneyOut), colours: ['var(--out)', 'color-mix(in oklab, var(--out) 65%, transparent)', 'color-mix(in oklab, var(--out) 35%, transparent)'] },
@@ -26,16 +26,14 @@ export function Flow({ moneyIn, moneyOut, hidden }: { moneyIn: Transaction[]; mo
         <div key={label}>
           <div className='flex flex-wrap items-baseline justify-between gap-x-3'>
             <h3 className='flex items-center gap-1.5 text-text-sub-600'><Icon aria-hidden className='size-4' />{label}</h3>
-            <p className='text-title-h5'><Money value={total} hidden={hidden} /></p>
+            <p className='text-title-h5'><Money value={total} /></p>
           </div>
           <div aria-hidden className='mt-3 h-8 overflow-hidden rounded-lg bg-bg-weak-50'>
-            {!hidden && (
-              <div className='flex h-full gap-0.5' style={{ width: `${(total / scale) * 100}%` }}>
-                {parts.map(([party, value], i) => (
-                  <span key={party} className='h-full rounded-[4px]' style={{ flexGrow: value, flexBasis: 0, background: colours[i] }} />
-                ))}
-              </div>
-            )}
+            <div className='flex h-full gap-0.5' style={{ width: `${(total / scale) * 100}%` }}>
+              {parts.map(([party, value], i) => (
+                <span key={party} className='h-full rounded-[4px]' style={{ flexGrow: value, flexBasis: 0, background: colours[i] }} />
+              ))}
+            </div>
           </div>
           <ul className='mt-3 space-y-1.5'>
             {parts.length === 0 && <li className='text-paragraph-sm text-text-sub-600'>Nothing yet</li>}
@@ -43,7 +41,7 @@ export function Flow({ moneyIn, moneyOut, hidden }: { moneyIn: Transaction[]; mo
               <li key={party} className='flex items-center gap-2.5 text-paragraph-sm'>
                 <span aria-hidden className='size-2.5 shrink-0 rounded-[3px]' style={{ background: colours[i] }} />
                 <span className='min-w-0 flex-1 truncate text-text-sub-600'>{party}</span>
-                <Money value={value} hidden={hidden} />
+                <Money value={value} />
               </li>
             ))}
           </ul>

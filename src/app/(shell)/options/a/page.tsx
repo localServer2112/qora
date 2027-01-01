@@ -231,10 +231,10 @@ export default function CalmHomePage() {
 
       <Section title='Recent activity' aside={<TextLink href='/transactions'>All {transactions.length}</TextLink>}>
         {recent.length ? (
-          <ul className='-my-4'>
+          <ul className='-mx-3 -my-4'>
             {recent.map((t) => (
               <li key={t.ref}>
-                <button type='button' onClick={() => setSelected(t)} className={cn('flex w-full items-baseline gap-4 py-4 text-left hover:bg-bg-weak-50', focus)}>
+                <button type='button' onClick={() => setSelected(t)} className={cn('flex w-full items-baseline gap-4 px-3 py-4 text-left hover:bg-bg-weak-50', focus, 'rounded-xl')}>
                   <span className='w-14 shrink-0 text-paragraph-xs tabular-nums text-text-sub-600'>{t.day} Oct</span>
                   <span className='min-w-0 flex-1'>
                     <span className='text-paragraph-md'>{t.party}</span>
