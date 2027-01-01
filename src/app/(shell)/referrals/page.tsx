@@ -53,7 +53,7 @@ export default function ReferralsPage() {
           </p>
           <p className='mt-4 inline-block rounded-lg border border-stroke-soft-200 px-3 py-2 text-label-md'>{REFERRAL_CODE}</p>
           <div className='mt-3 flex flex-wrap gap-2.5'>
-            <PillButton primary icon={RiLinksLine} onClick={() => copy(`${window.location.origin}/get-started?ref=${REFERRAL_CODE}`, 'Invite link')}>Copy invite link</PillButton>
+            <PillButton primary icon={RiLinksLine} onClick={() => copy(`${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/get-started?ref=${REFERRAL_CODE}`, 'Invite link')}>Copy invite link</PillButton>
             <PillButton icon={RiFileCopyLine} onClick={() => copy(REFERRAL_CODE, 'Code')}>Copy code</PillButton>
           </div>
           <p role='status' className='mt-2 text-paragraph-xs text-text-sub-600'>{copied}</p>

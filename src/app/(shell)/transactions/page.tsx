@@ -1,6 +1,19 @@
+'use client';
+
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+
 import { TransactionsView } from './view';
 
-export default async function TransactionsPage({ searchParams }: PageProps<'/transactions'>) {
-  const { asset } = await searchParams;
-  return <TransactionsView key={String(asset)} asset={typeof asset === 'string' ? asset : 'all'} />;
+function FromQuery() {
+  const asset = useSearchParams().get('asset');
+  return <TransactionsView key={String(asset)} asset={asset ?? 'all'} />;
+}
+
+export default function TransactionsPage() {
+  return (
+    <Suspense>
+      <FromQuery />
+    </Suspense>
+  );
 }

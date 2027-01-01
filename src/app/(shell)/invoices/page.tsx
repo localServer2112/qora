@@ -102,7 +102,7 @@ export default function InvoicesPage() {
 function InvoiceDrawer({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
   const [copied, setCopied] = React.useState('');
   // The checkout page itself is a public page and is not built yet.
-  const link = `${window.location.origin}/checkout?id=${invoice.ref}`;
+  const link = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/checkout?id=${invoice.ref}`;
   const settlement = invoice.settleAs === 'original' ? 'Original payment asset' : invoice.settleAs;
   const copy = () =>
     navigator.clipboard.writeText(link).then(() => setCopied('Copied.'), () => setCopied('Could not copy. Select the link instead.'));
