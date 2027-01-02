@@ -1,3 +1,5 @@
+'use client';
+
 import { RiArrowLeftLine } from '@remixicon/react';
 
 import { Card } from '@/components/card';
