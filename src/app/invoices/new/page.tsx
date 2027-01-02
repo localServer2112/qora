@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { RiArrowRightSLine } from '@remixicon/react';
 
-import { CurrencySelect, Field, FlowScreen, parseAmount, Summary } from '@/components/flow-screen';
+import { CurrencySelect, Field, FlowScreen, parseAmount, Summary, toAmount } from '@/components/flow-screen';
 import { PillButton } from '@/components/pill-button';
 import * as Input from '@/components/ui/input';
 import * as LinkButton from '@/components/ui/link-button';
@@ -96,7 +96,7 @@ export default function NewInvoicePage() {
           <Field label='Receives as' htmlFor='receives'><CurrencySelect id='receives' value={receives} onChange={setReceives} /></Field>
           <Field label={`Invoice amount (${pays})`} htmlFor='amount' error={show(errors.amount)}>
             <Input.Root><Input.Wrapper>
-              <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(toAmount(e.target.value))} />
             </Input.Wrapper></Input.Root>
           </Field>
           <Field label='Description (optional)' htmlFor='description'>

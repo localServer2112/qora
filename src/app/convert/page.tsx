@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { RiArrowRightSLine } from '@remixicon/react';
 
 import { Card } from '@/components/card';
-import { CurrencySelect, Field, FlowScreen, parseAmount, Summary } from '@/components/flow-screen';
+import { CurrencySelect, Field, FlowScreen, parseAmount, Summary, toAmount } from '@/components/flow-screen';
 import { PillButton } from '@/components/pill-button';
 import * as Input from '@/components/ui/input';
 import * as LinkButton from '@/components/ui/link-button';
@@ -47,7 +47,7 @@ export default function ConvertPage() {
             <LinkButton.Root variant='primary' type='button' className='self-start' onClick={() => setAmount('1,000')}>Fill sample data</LinkButton.Root>
             <Field label='Amount' htmlFor='amount' error={submitted ? error : ''}>
               <Input.Root><Input.Wrapper>
-                <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(e.target.value)} />
+                <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(toAmount(e.target.value))} />
               </Input.Wrapper></Input.Root>
             </Field>
             <Field label='From' htmlFor='from'><CurrencySelect id='from' value={from} onChange={setFrom} /></Field>

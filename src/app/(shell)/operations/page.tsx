@@ -19,11 +19,11 @@ export default function OperationsPage() {
 
   return (
     <>
-      <PageHeader title='Operations' description='Review manual payout requests across your business accounts.'>
+      <PageHeader title='Operations' description='The manual payout queue for the parent business and its branches.'>
         <PillButton icon={RiDownloadLine} onClick={() => exportTransactions(queue)}>Export</PillButton>
       </PageHeader>
       <p className='max-w-md text-text-sub-600'>
-        Operations is the manual payout queue for the parent business and its branches. In Sandbox, owners and admins can review bank payouts, record a provider reference, and mark a request completed or rejected.
+        In Sandbox, owners and admins can review bank payouts, record a provider reference, and mark a request completed or rejected.
       </p>
       <h2 className='mb-3 mt-8 text-label-lg'>Manual payout queue · {queue.length} {queue.length === 1 ? 'needs' : 'need'} attention</h2>
       {queue.length ? (

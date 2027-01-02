@@ -36,8 +36,10 @@ export function FlowScreen({ title, steps, step = 0, footer, children }: {
           )}
         </div>
         <div className='mx-auto flex w-full max-w-[460px] flex-col gap-4'>
-          <h1 className='text-title-h4'>{title}</h1>
-          {children}
+          <div key={title} className='step-enter flex flex-col gap-4'>
+            <h1 className='text-title-h4'>{title}</h1>
+            {children}
+          </div>
         </div>
       </div>
       {footer && (
@@ -88,6 +90,12 @@ export function Summary({ rows }: { rows: [string, string][] }) {
 }
 
 /** Parses a typed amount; anything that is not a positive number is 0. */
+/** What an amount field accepts: digits, thousands commas and one decimal point. */
+export const toAmount = (text: string) => {
+  const [whole, ...decimals] = text.replace(/[^\d.,]/g, '').split('.');
+  return decimals.length ? `${whole}.${decimals.join('')}` : whole;
+};
+
 export const parseAmount = (text: string) => {
   const value = Number(text.replace(/,/g, ''));
   return Number.isFinite(value) && value > 0 ? value : 0;

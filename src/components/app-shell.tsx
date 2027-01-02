@@ -4,11 +4,13 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiBankLine, RiBuilding2Line, RiCloseLine,
+  RiArrowLeftDownLine, RiArrowLeftRightLine, RiArrowRightUpLine, RiBankLine, RiBuilding2Line,
   RiExchangeDollarLine, RiFileTextLine, RiGiftLine, RiHome5Line, RiLoopLeftLine, RiMenuLine, RiMoonLine,
   RiNotification3Line, RiQuestionLine, RiSearchLine, RiSettings3Line, RiSunLine, RiTeamLine, RiWallet3Line,
 } from '@remixicon/react';
 
+import { useMoveMoney } from '@/components/move-money';
+import { Toast } from '@/components/toast';
 import * as CompactButton from '@/components/ui/compact-button';
 import * as Dropdown from '@/components/ui/dropdown';
 import * as Input from '@/components/ui/input';
@@ -80,6 +82,7 @@ function Sidebar({ className, onNavigate }: { className?: string; onNavigate?: (
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const move = useMoveMoney();
   const { query, setQuery, notice, clearNotice, dark, toggleTheme, notifications, transactions } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [env, setEnv] = React.useState('sandbox');
@@ -129,11 +132,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Dropdown.Trigger>
               <Dropdown.Content align='end'>
                 {[
-                  { href: '/send', label: 'Send money', icon: RiArrowRightUpLine },
-                  { href: '/receive', label: 'Receive', icon: RiArrowLeftDownLine },
-                  { href: '/convert', label: 'Convert', icon: RiArrowLeftRightLine },
-                ].map(({ href, label, icon }) => (
-                  <Dropdown.Item key={href} onSelect={() => router.push(href)}>
+                  { label: 'Send money', icon: RiArrowRightUpLine, run: () => move?.('send') },
+                  { label: 'Receive', icon: RiArrowLeftDownLine, run: () => move?.('receive') },
+                  { label: 'Convert', icon: RiArrowLeftRightLine, run: () => router.push('/convert') },
+                ].map(({ label, icon, run }) => (
+                  <Dropdown.Item key={label} onSelect={run}>
                     <Dropdown.ItemIcon as={icon} />
                     {label}
                   </Dropdown.Item>
@@ -186,14 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Live mode is not connected in this prototype. Figures shown are sandbox sample data.
             </p>
           )}
-          {notice && (
-            <div role='status' className='mb-4 flex items-center gap-3 rounded-xl bg-success-lighter p-3 text-success-dark'>
-              <p className='flex-1'>{notice}</p>
-              <CompactButton.Root variant='ghost' aria-label='Dismiss' onClick={clearNotice}>
-                <CompactButton.Icon as={RiCloseLine} />
-              </CompactButton.Root>
-            </div>
-          )}
+          {notice && <Toast key={notice} message={notice} onDismiss={clearNotice} />}
           {children}
         </main>
       </div>

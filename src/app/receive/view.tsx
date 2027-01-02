@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { RiArrowRightSLine, RiBankLine, RiFileTextLine, RiWallet3Line } from '@remixicon/react';
 
 import { Card } from '@/components/card';
-import { CurrencySelect, Field, FlowScreen, parseAmount, Summary } from '@/components/flow-screen';
+import { CurrencySelect, Field, FlowScreen, toAmount } from '@/components/flow-screen';
 import { PillButton } from '@/components/pill-button';
+import { Quote, RequestReady, usePaymentRequest } from '@/components/receive';
 import * as Input from '@/components/ui/input';
 import * as LinkButton from '@/components/ui/link-button';
 import * as Select from '@/components/ui/select';
-import { CURRENCIES, formatAsset, TODAY, toUsd, type Code } from '@/lib/data';
-import { useStore } from '@/lib/store';
+import type { Code } from '@/lib/data';
 
 const METHODS = [
   { id: 'request', name: 'Payment request', icon: RiFileTextLine },
@@ -21,36 +21,17 @@ const METHODS = [
 
 export function ReceiveView({ initialMethod, asset }: { initialMethod: string; asset: Code }) {
   const router = useRouter();
-  const { createInvoice } = useStore();
   const [network, setNetwork] = React.useState('Ethereum');
   const [cryptoAsset, setCryptoAsset] = React.useState<Code>(asset);
   const [method, setMethod] = React.useState(initialMethod);
-  const [receives, setReceives] = React.useState<Code>('NGN');
-  const [pays, setPays] = React.useState<Code>('USD');
-  const [amount, setAmount] = React.useState('');
-  const [review, setReview] = React.useState(false);
-  const [submitted, setSubmitted] = React.useState(false);
-
-  const value = parseAmount(amount);
-  const converted = toUsd(value, pays) / CURRENCIES[receives].usd;
-
-  const create = () => {
-    createInvoice(
-      { customer: 'Payment request', amount: value, asset: pays, settleAs: receives, expires: new Date(Date.parse(TODAY) + 7 * 86_400_000).toISOString().slice(0, 10) },
-      `Payment request for ${formatAsset(value, pays)} created. It is awaiting payment.`,
-    );
-    router.push('/');
-  };
+  const { receives, setReceives, pays, setPays, amount, setAmount, quoted, quote, action, error, ready, submit } = usePaymentRequest();
 
   return (
-    <FlowScreen title={review ? 'Review payment request' : 'Receive money'}>
-      {review ? (
+    <FlowScreen title='Receive money'>
+      {ready ? (
         <>
-          <Summary rows={[['Customer pays', formatAsset(value, pays)], ['Your business receives', formatAsset(converted, receives)], ['Rate', 'Sample rate']]} />
-          <div className='flex justify-end gap-2.5'>
-            <PillButton onClick={() => setReview(false)}>Back</PillButton>
-            <PillButton primary onClick={create}>Create request</PillButton>
-          </div>
+          <RequestReady request={ready} />
+          <PillButton primary className='self-end' onClick={() => router.push('/')}>Done</PillButton>
         </>
       ) : (
         METHODS.map(({ id, name, icon: Icon }) => (
@@ -66,13 +47,14 @@ export function ReceiveView({ initialMethod, asset }: { initialMethod: string; a
                 <LinkButton.Root variant='primary' type='button' className='self-start' onClick={() => setAmount('2,500')}>Fill sample data</LinkButton.Root>
                 <Field label='Your business receives' htmlFor='receives'><CurrencySelect id='receives' value={receives} onChange={setReceives} /></Field>
                 <Field label='Customer pays in' htmlFor='pays'><CurrencySelect id='pays' value={pays} onChange={setPays} /></Field>
-                <Field label={`Amount (${pays})`} htmlFor='amount' error={submitted && !value ? 'Enter an amount above zero.' : ''}>
+                <Field label={`Amount (${pays})`} htmlFor='amount' error={error}>
                   <Input.Root><Input.Wrapper>
-                    <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(e.target.value)} />
+                    <Input.Input id='amount' inputMode='decimal' placeholder='0.00' value={amount} onChange={(e) => setAmount(toAmount(e.target.value))} />
                   </Input.Wrapper></Input.Root>
                 </Field>
-                <PillButton primary className='self-end' onClick={() => { setSubmitted(true); if (value) setReview(true); }}>
-                  Review payment request<RiArrowRightSLine className='size-4' />
+                <Quote open={quoted} rows={quote} collapsed='-mt-4' note='Review expires in 60 seconds.' />
+                <PillButton primary className='self-end' onClick={submit}>
+                  {action}<RiArrowRightSLine className='size-4' />
                 </PillButton>
               </>
             )}

@@ -10,6 +10,7 @@ import {
 import { CurrencyMark } from '@/components/currency-mark';
 import { FilterSelect } from '@/components/filter-select';
 import { Money } from '@/components/money';
+import { useMoveMoney } from '@/components/move-money';
 import { PageHeader } from '@/components/page-header';
 import { PillButton } from '@/components/pill-button';
 import { TransactionsTable } from '@/components/transactions-table';
@@ -36,6 +37,7 @@ export default function WalletsPage() {
   const [managing, setManaging] = React.useState(false);
   const [asset, setAsset] = React.useState('all');
   // Stablecoins count as crypto.
+  const move = useMoveMoney();
   const [kind, setKind] = React.useState<Kind>('Crypto');
 
   const total = CODES.reduce((sum, code) => sum + toUsd(balances[code], code), 0);
@@ -52,8 +54,8 @@ export default function WalletsPage() {
   return (
     <>
       <PageHeader title='Wallets' description='Manage crypto and fiat balances.'>
-        <PillButton primary icon={RiArrowRightUpLine} href='/send'>Send</PillButton>
-        <PillButton icon={RiArrowLeftDownLine} href='/receive'>Receive</PillButton>
+        <PillButton primary icon={RiArrowRightUpLine} onClick={() => move?.('send')}>Send</PillButton>
+        <PillButton icon={RiArrowLeftDownLine} onClick={() => move?.('receive')}>Receive</PillButton>
         <PillButton icon={RiArrowLeftRightLine} href='/convert'>Convert</PillButton>
       </PageHeader>
 
@@ -174,6 +176,7 @@ export default function WalletsPage() {
           </Modal.Footer>
         </Modal.Content>
       </Modal.Root>
+
     </>
   );
 }

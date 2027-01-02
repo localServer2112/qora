@@ -101,7 +101,7 @@ export default function HomePage() {
               </div>
             ))}
           </dl>
-          <div className='mt-auto'>{!hidden && <BalanceChart total={total} transactions={transactions} />}</div>
+          <div className='mt-auto'>{!hidden && <BalanceChart total={total} transactions={transactions} detailed />}</div>
         </Card>
 
         <Card>

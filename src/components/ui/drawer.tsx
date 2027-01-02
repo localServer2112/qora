@@ -32,7 +32,7 @@ const DrawerOverlay = React.forwardRef<
         // base
         'fixed inset-0 z-50 grid grid-cols-1 place-items-end overflow-hidden bg-overlay backdrop-blur-[10px]',
         // animation
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        'duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         className,
       )}
       {...rest}
@@ -55,8 +55,8 @@ const DrawerContent = React.forwardRef<
             'size-full max-w-[400px] overflow-y-auto',
             'border-l border-stroke-soft-200 bg-bg-white-0',
             // animation
-            'data-[state=open]:duration-200 data-[state=open]:ease-out data-[state=open]:animate-in',
-            'data-[state=closed]:duration-200 data-[state=closed]:ease-in data-[state=closed]:animate-out',
+            'data-[state=open]:duration-500 data-[state=open]:ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=open]:animate-in',
+            'data-[state=closed]:duration-300 data-[state=closed]:ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:animate-out',
             'data-[state=open]:slide-in-from-right-full',
             'data-[state=closed]:slide-out-to-right-full',
             className,

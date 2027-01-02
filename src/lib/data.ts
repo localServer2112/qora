@@ -69,7 +69,7 @@ export type Invoice = {
 export const INVOICES: Invoice[] = [
   { ref: 'INV-2026-001', customer: 'Linear Studio', email: 'finance@linear.example', description: 'Brand strategy & design services', amount: 2500, asset: 'USDC', settleAs: 'original', created: '2026-10-25', expires: '2026-11-25', status: 'Paid' },
   { ref: 'INV-2026-002', customer: 'Acme Technologies', email: 'finance@acme.example', description: 'October consulting retainer', amount: 3250, asset: 'USDT', settleAs: 'USDT', created: '2026-10-28', expires: '2026-11-28', status: 'Pending confirmation' },
-  { ref: 'INV-2026-003', customer: 'Northstar Labs', amount: 1800, asset: 'USDC', settleAs: 'original', expires: '2026-11-29', status: 'Expired' },
+  { ref: 'INV-2026-003', customer: 'Northstar Labs', amount: 1800, asset: 'USDC', settleAs: 'original', created: '2026-10-15', expires: '2026-10-29', status: 'Expired' },
 ];
 
 /** The sample data's "today". */

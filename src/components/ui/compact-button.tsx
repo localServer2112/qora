@@ -13,6 +13,7 @@ export const compactButtonVariants = tv({
   slots: {
     root: [
       // base
+      'hit',
       'relative flex shrink-0 items-center justify-center outline-none',
       'transition duration-200 ease-out',
       // disabled

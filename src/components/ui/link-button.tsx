@@ -13,6 +13,7 @@ export const linkButtonVariants = tv({
   slots: {
     root: [
       // base
+      'hit',
       'group inline-flex items-center justify-center whitespace-nowrap outline-none',
       'transition duration-200 ease-out',
       'underline decoration-transparent underline-offset-[3px]',

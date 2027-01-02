@@ -17,7 +17,7 @@ type Store = {
   toggleTheme: () => void;
   /** Records a transaction and moves the given amounts out of (negative) or into balances. */
   record: (entry: NewTransaction, changes: Partial<Balances>, notice: string) => void;
-  createInvoice: (invoice: Omit<Invoice, 'ref' | 'created' | 'status'>, notice: string) => void;
+  createInvoice: (invoice: Omit<Invoice, 'ref' | 'created' | 'status'>, notice: string) => string;
   preferred: Code | null;
   togglePreferred: (code: Code) => void;
   /** Empty wallets the business chose not to display. */
@@ -62,6 +62,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const [account, setAccount] = React.useState<Store['account']>(null);
 
+  // Stable, so the notice's own timer is not restarted by every render.
+  const clearNotice = React.useCallback(() => setNotice(''), []);
+
   const value: Store = {
     balances,
     transactions,
@@ -87,11 +90,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setNotice(message);
     },
     createInvoice: (invoice, message) => {
-      setInvoices((current) => [
-        ...current,
-        { ...invoice, ref: `INV-2026-${String(current.length + 1).padStart(3, '0')}`, created: TODAY, status: 'Awaiting payment' },
-      ]);
+      const ref = `INV-2026-${String(invoices.length + 1).padStart(3, '0')}`;
+      setInvoices((current) => [...current, { ...invoice, ref, created: TODAY, status: 'Awaiting payment' }]);
       setNotice(message);
+      return ref;
     },
     preferred,
     togglePreferred: (code) => setPreferred((current) => (current === code ? null : code)),
@@ -100,7 +102,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setHiddenWallets((current) => (current.includes(code) ? current.filter((c) => c !== code) : [...current, code])),
     settlement,
     setSettlement,
-    clearNotice: () => setNotice(''),
+    clearNotice,
     notify: setNotice,
     members,
     saveMember: (member, message) => {
